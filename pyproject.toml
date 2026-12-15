@@ -3,7 +3,7 @@ name = "flydelta"
 version = "0.0.3"
 description = "A Flight SQL proxy for Delta Lake"
 authors = [{ name = "Simon Wörpel", email = "simon.woerpel@pm.me" }]
-license = "AGPLv3+"
+license = "AGPL-3.0-or-later"
 readme = "README.md"
 classifiers = [
     "Intended Audience :: Developers",
@@ -45,7 +45,16 @@ mypy = "^2.1.0"
 pre-commit = "^4.0.1"
 flake8 = ">=6.1,<8.0"
 ipdb = "^0.13.13"
-bump2version = "^1.0.1"
+commitizen = "^4.20.1"
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "pep621"
+version_files = ["VERSION", "flydelta/__init__.py:__version__"]
+tag_format = "v$version"
+annotated_tag = true
+update_changelog_on_bump = true
+major_version_zero = true
 
 [build-system]
 requires = ["poetry-core"]

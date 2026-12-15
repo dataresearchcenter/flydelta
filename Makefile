@@ -20,6 +20,9 @@ test:
 build:
 	poetry build
 
+bump:
+	poetry run cz bump
+
 clean:
 	rm -fr build/
 	rm -fr dist/
