@@ -66,8 +66,8 @@ class Server(flight.FlightServerBase):
         """Get schema for a query without fetching data."""
         conn = self._pool.get()
         try:
-            result = conn.execute(f"SELECT * FROM ({query}) LIMIT 0")
-            return result.fetch_arrow_table().schema
+            result = conn.sql(f"SELECT * FROM ({query}) LIMIT 0")
+            return result.to_arrow_table().schema
         finally:
             self._pool.put(conn)
 
@@ -75,7 +75,7 @@ class Server(flight.FlightServerBase):
         """Stream query results as record batches."""
         conn = self._pool.get()
         try:
-            reader = conn.execute(query).fetch_record_batch(self.batch_size)
+            reader = conn.sql(query).to_arrow_reader(self.batch_size)
             for batch in reader:
                 yield batch
         finally:
