@@ -13,6 +13,9 @@ COPY flydelta ./flydelta
 RUN pip install --no-cache-dir -U pip setuptools
 RUN pip install --no-cache-dir ".[server]"
 
+# Must run as the same user as the server
+RUN python -c "import duckdb; [duckdb.install_extension(e) for e in ('delta', 'httpfs', 'aws')]"
+
 EXPOSE 8815
 
 ENTRYPOINT ["flydelta", "serve"]

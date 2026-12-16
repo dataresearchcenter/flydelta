@@ -10,7 +10,8 @@ from rich import print
 from rich.console import Console
 
 from flydelta import __version__
-from flydelta.server import SERVER_DEPS_AVAILABLE
+from flydelta.client import Client
+from flydelta.server import SERVER_DEPS_AVAILABLE, serve
 
 cli = typer.Typer(no_args_is_help=True)
 console = Console(stderr=True)
@@ -41,6 +42,19 @@ def cli_serve(
     batch_size: Annotated[
         int, typer.Option("--batch-size", help="Rows per batch when streaming")
     ] = 100_000,
+    refresh_interval: Annotated[
+        float,
+        typer.Option(
+            "--refresh-interval", help="Seconds between checks for new table versions"
+        ),
+    ] = 10,
+    memory_limit: Annotated[
+        Optional[str],
+        typer.Option(
+            "--memory-limit",
+            help="DuckDB memory limit, e.g. 4GB (default: 80% of available memory)",
+        ),
+    ] = None,
 ):
     """
     Start the flydelta Flight SQL server.
@@ -54,8 +68,6 @@ def cli_serve(
             "Install with: [bold]pip install flydelta[server][/bold]"
         )
         raise typer.Exit(1)
-
-    from flydelta.server import serve
 
     tables = {}
     if table:
@@ -78,7 +90,13 @@ def cli_serve(
         console.print(f"  [blue]{name}[/blue] -> {uri}")
 
     serve(
-        host=host, port=port, tables=tables, pool_size=pool_size, batch_size=batch_size
+        host=host,
+        port=port,
+        tables=tables,
+        pool_size=pool_size,
+        batch_size=batch_size,
+        refresh_interval=refresh_interval,
+        memory_limit=memory_limit,
     )
 
 
@@ -99,8 +117,6 @@ def cli_query(
     Example:
         flydelta query "SELECT * FROM users LIMIT 10"
     """
-    from flydelta.client import Client
-
     location = f"grpc://{host}:{port}"
 
     with Client(location) as client:
@@ -125,8 +141,6 @@ def cli_tables(
     port: Annotated[int, typer.Option("--port", "-p", help="Server port")] = 8815,
 ):
     """List available tables on flydelta server."""
-    from flydelta.client import Client
-
     location = f"grpc://{host}:{port}"
 
     with Client(location) as client:
