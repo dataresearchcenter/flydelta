@@ -46,7 +46,7 @@ mypy = "^2.5.0"
 pre-commit = "^4.7.0"
 flake8 = ">=7.5.0,<8.0"
 ipdb = "^0.13.13"
-commitizen = "^4.20.2"
+commitizen = "^4.20.5"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
